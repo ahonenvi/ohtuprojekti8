@@ -4,15 +4,16 @@ import re
 ALLOWED_TYPES = ("book", "article", "inproceedings")
 
 
-def validate_reference(reference):
-    """Tarkistaa viitteen pakolliset tiedot."""
+def validate_type(value):
+    """Palauttaa virhelistan viitetyypille."""
+    if value.strip() not in ALLOWED_TYPES:
+        return ["Viitetyyppi on virheellinen (book, article tai inproceedings)"]
+    return []
 
+
+def validate_authors(authors):
+    """Palauttaa virhelistan tekijälistalle."""
     errors = []
-
-    if reference.get("type", "").strip() not in ALLOWED_TYPES:
-        errors.append("Viitetyyppi on virheellinen (book, article tai inproceedings)")
-
-    authors = reference.get("author", [])
 
     if not authors:
         errors.append("Tekijä puuttuu")
@@ -24,12 +25,28 @@ def validate_reference(reference):
                 "Erota useampi tekijä puolipisteellä."
             )
 
-    if not reference.get("title", "").strip():
-        errors.append("Otsikko puuttuu")
-
-    year = reference.get("year", "")
-
-    if not re.fullmatch(r"\d{4}", year):
-        errors.append("Julkaisuvuoden pitää olla nelinumeroinen")
-
     return errors
+
+
+def validate_title(value):
+    """Palauttaa virhelistan otsikolle."""
+    if not value.strip():
+        return ["Otsikko puuttuu"]
+    return []
+
+
+def validate_year(value):
+    """Palauttaa virhelistan julkaisuvuodelle."""
+    if not re.fullmatch(r"\d{4}", value):
+        return ["Julkaisuvuoden pitää olla nelinumeroinen"]
+    return []
+
+
+def validate_reference(reference):
+    """Tarkistaa viitteen pakolliset tiedot."""
+    return (
+        validate_type(reference.get("type", ""))
+        + validate_authors(reference.get("author", []))
+        + validate_title(reference.get("title", ""))
+        + validate_year(reference.get("year", ""))
+    )

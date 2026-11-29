@@ -3,6 +3,10 @@ from storage import load_references, save_references
 from validation import validate_reference
 from keys import generate_key
 from export import export_bibtex
+from validation import (
+    validate_reference, validate_type, validate_authors,
+    validate_title, validate_year,
+)
 
 DEFAULT_FILE = "references.json"
 EDIT_FIELDS = [
@@ -47,20 +51,14 @@ class App:
 
     def add_reference(self):
         reference = {
-            "type": self.io.read("Viitteen tyyppi (book, article, inproceedings): "),
-            "author": parse_authors(self.io.read("Tekijät: ")),
-            "title": self.io.read("Otsikko: "),
-            "year": self.io.read("Julkaisuvuosi: "),
+            "type": self.ask_field(
+                "Viitteen tyyppi (book, article, inproceedings): ",
+                validate_type,
+            ),
+            "author": self.ask_field("Tekijät: ", validate_authors, parse_authors),
+            "title": self.ask_field("Otsikko: ", validate_title),
+            "year": self.ask_field("Julkaisuvuosi: ", validate_year),
         }
-
-        errors = validate_reference(reference)
-
-        if errors:
-            for error in errors:
-                self.io.write(error)
-
-            self.io.write("Viitettä ei tallennettu")
-            return
 
         existing_keys = [ref.get("key", "") for ref in self.references]
         reference["key"] = generate_key(
@@ -70,6 +68,19 @@ class App:
         self.references.append(reference)
         save_references(self.references, self.file_path)
         self.io.write(f"Viite lisätty, viiteavain: {reference['key']}")
+
+    def ask_field(self, prompt, validator, parser=None):
+        """Kysyy kenttää, kunnes syöte läpäisee tarkistuksen."""
+        while True:
+            value = self.io.read(prompt)
+            checked = parser(value) if parser else value
+            errors = validator(checked)
+
+            if not errors:
+                return checked
+
+            for error in errors:
+                self.io.write(error)
 
     def list_references(self):
 
