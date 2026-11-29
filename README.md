@@ -49,7 +49,7 @@ Jos avain on jo käytössä, perään lisätään kirjain (`Matti17a`).
 
 Tulostaa kaikki tallennetut viitteet, yksi viite per rivi muodossa:
 
-    Tekijä (vuosi): Otsikko [tyyppi]
+    [viiteavain] Tekijä. Otsikko, vuosi
 
 Jos viitteitä ei ole, ohjelma kertoo siitä. Komento ei muuta tallennettuja viitteitä.
 ### lopeta

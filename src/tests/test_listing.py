@@ -2,7 +2,7 @@ import os
 import tempfile
 import unittest
 
-from main import App, format_reference
+from main import App, format_reference, format_authors
 
 
 class StubIO:
@@ -44,7 +44,7 @@ class TestListaus(unittest.TestCase):
 
         self.assertEqual(
             self.io.outputs,
-            ["[Matti25] Matti Meikäläinen (2025): Python perusteet [book]"]
+            ["[Matti25] Matti Meikäläinen. Python perusteet, 2025."]
         )
 
     def test_usean_viitteen_listaus(self):
@@ -71,12 +71,12 @@ class TestListaus(unittest.TestCase):
 
         self.assertEqual(
             self.io.outputs[0],
-            "[Liisa24] Liisa Virtanen (2024): Ohjelmoinnin oppiminen [article]"
+            "[Liisa24] Liisa Virtanen. Ohjelmoinnin oppiminen, 2024."
         )
 
         self.assertEqual(
             self.io.outputs[1],
-            "[Matti25] Matti Meikäläinen (2025): Python perusteet [book]"
+            "[Matti25] Matti Meikäläinen. Python perusteet, 2025."
         )
 
     def test_viitteen_muotoilu(self):
@@ -92,8 +92,9 @@ class TestListaus(unittest.TestCase):
 
         self.assertEqual(
             result,
-            "[Matti25] Matti Meikäläinen (2025): Python perusteet [book]"
+            "[Matti25] Matti Meikäläinen. Python perusteet, 2025."
         )
+
 
     def test_useita_tekijoita_listauksessa(self):
         reference = {
@@ -106,7 +107,7 @@ class TestListaus(unittest.TestCase):
 
         self.assertEqual(
             format_reference(reference),
-            "[MV25] Meikäläinen, Maija; Virtanen, Liisa (2025): Python perusteet [book]"
+            "[MV25] Maija Meikäläinen and Liisa Virtanen. Python perusteet, 2025."
         )
 
     def test_listaus_on_aakkosjarjestyksessa(self):
@@ -124,9 +125,9 @@ class TestListaus(unittest.TestCase):
         self.assertEqual(
             self.io.outputs,
             [
-                "[A25] Aalto, Aino (2025): Ensimmäinen [book]",
-                "[M25] Mäki, Matti (2025): Toinen [book]",
-                "[Z25] Öhman, Olli (2025): Kolmas [book]",
+                "[A25] Aino Aalto. Ensimmäinen, 2025.",
+                "[M25] Matti Mäki. Toinen, 2025.",
+                "[Z25] Olli Öhman. Kolmas, 2025.",
             ],
         )
 
@@ -139,6 +140,27 @@ class TestListaus(unittest.TestCase):
         self.app.list_references()
 
         self.assertEqual([r["key"] for r in self.app.references], ["B", "A"])
+
+
+class TestFormatAuthors(unittest.TestCase):
+
+    def test_yksi_tekija_kaannetaan(self):
+        self.assertEqual(format_authors(["Martin, Robert"]), "Robert Martin")
+
+    def test_kaksi_tekijaa(self):
+        self.assertEqual(
+            format_authors(["Martin, Robert", "Kela, Anssi"]),
+            "Robert Martin and Anssi Kela"
+        )
+
+    def test_kolme_tekijaa(self):
+        self.assertEqual(
+            format_authors(["A, X", "B, Y", "C, Z"]),
+            "X A, Y B, and Z C"
+        )
+
+    def test_merkkijono_ilman_pilkkua_sailyy(self):
+        self.assertEqual(format_authors("Matti Meikäläinen"), "Matti Meikäläinen")
 
 
 if __name__ == "__main__":
