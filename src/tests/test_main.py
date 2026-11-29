@@ -61,26 +61,30 @@ def test_useita_tekijoita(tmp_path):
     ]
     
 
-def test_virheellista_viitetta_ei_lisata(tmp_path):
+def test_virheellinen_vuosi_kysytaan_heti_uudelleen(tmp_path):
     io = StubIO([
         "lisaa",
         "book",
         "Meikäläinen, Maija",
         "Kolme muskettisoturia",
         "20a9",
+        "2009",
         "lopeta"
     ])
 
     app = App(io, tmp_path / "refs.json")
     app.run()
 
-    assert len(app.references) == 0
-    assert "Viitettä ei tallennettu" in io.outputs
+    assert "Julkaisuvuoden pitää olla nelinumeroinen" in io.outputs
+    assert io.prompts.count("Julkaisuvuosi: ") == 2
+    assert app.references[0]["year"] == "2009"
 
-def test_tuntematon_tyyppi_ei_tallennu(tmp_path):
+
+def test_virhe_tulee_ennen_seuraavaa_kysymysta(tmp_path):
     io = StubIO([
         "lisaa",
         "kirja",
+        "book",
         "Meikäläinen, Maija",
         "Kolme muskettisoturia",
         "2009",
@@ -90,8 +94,13 @@ def test_tuntematon_tyyppi_ei_tallennu(tmp_path):
     app = App(io, tmp_path / "refs.json")
     app.run()
 
-    assert len(app.references) == 0
-    assert "Viitettä ei tallennettu" in io.outputs
+    # virheellisen tyypin jälkeen ei kysytty vielä tekijää
+    tekija_indeksi = io.prompts.index("Tekijät: ")
+    assert io.prompts[tekija_indeksi - 1] == (
+        "Viitteen tyyppi (book, article, inproceedings): "
+    )
+    assert "Viitetyyppi on virheellinen (book, article tai inproceedings)" in io.outputs
+    assert app.references[0]["type"] == "book"
 
 def test_muokkaa_komento_tunnistetaan(tmp_path):
     io = StubIO(["muokkaa", "EiOle99", "lopeta"])
