@@ -5,7 +5,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import pytest
-from validation import validate_reference
+from validation import (
+    validate_reference, validate_type, validate_authors,
+    validate_title, validate_year,
+)
 
 
 def test_valid_reference():
@@ -100,3 +103,43 @@ def test_sallitut_tyypit_hyvaksytaan():
         }
 
         assert validate_reference(reference) == []
+
+def test_validate_year_virheilmoitus():
+    assert validate_year("20a9") == ["Julkaisuvuoden pitää olla nelinumeroinen"]
+
+
+def test_validate_year_kelvollinen():
+    assert validate_year("2009") == []
+
+
+def test_validate_title_tyhja():
+    assert validate_title("   ") == ["Otsikko puuttuu"]
+
+
+def test_validate_title_kelvollinen():
+    assert validate_title("Clean Code") == []
+
+
+def test_validate_authors_tyhja_lista():
+    assert validate_authors([]) == ["Tekijä puuttuu"]
+
+
+def test_validate_authors_pilkku_puuttuu():
+    errors = validate_authors(["Maija Meikäläinen"])
+
+    assert len(errors) == 1
+    assert "Maija Meikäläinen" in errors[0]
+
+
+def test_validate_authors_kelvollinen():
+    assert validate_authors(["Meikäläinen, Maija", "Ankka, Aku"]) == []
+
+
+def test_validate_type_tuntematon():
+    assert validate_type("kirja") == [
+        "Viitetyyppi on virheellinen (book, article tai inproceedings)"
+    ]
+
+
+def test_validate_type_kelvollinen():
+    assert validate_type("book") == []

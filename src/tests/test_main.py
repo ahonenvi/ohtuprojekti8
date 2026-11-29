@@ -79,6 +79,41 @@ def test_virheellinen_vuosi_kysytaan_heti_uudelleen(tmp_path):
     assert io.prompts.count("Julkaisuvuosi: ") == 2
     assert app.references[0]["year"] == "2009"
 
+def test_virheellinen_tekija_kysytaan_uudelleen(tmp_path):
+    io = StubIO([
+        "lisaa",
+        "book",
+        "Meikäläinen Matti",
+        "Meikäläinen, Matti",
+        "Otsikko",
+        "2009",
+        "lopeta"
+    ])
+
+    app = App(io, tmp_path / "refs.json")
+    app.run()
+
+    assert io.prompts.count("Tekijät: ") == 2
+    assert app.references[0]["author"] == ["Meikäläinen, Matti"]
+
+
+def test_tyhja_otsikko_kysytaan_uudelleen(tmp_path):
+    io = StubIO([
+        "lisaa",
+        "book",
+        "Meikäläinen, Matti",
+        "",
+        "Otsikko",
+        "2009",
+        "lopeta"
+    ])
+
+    app = App(io, tmp_path / "refs.json")
+    app.run()
+
+    assert "Otsikko puuttuu" in io.outputs
+    assert io.prompts.count("Otsikko: ") == 2
+
 
 def test_virhe_tulee_ennen_seuraavaa_kysymysta(tmp_path):
     io = StubIO([
@@ -307,4 +342,23 @@ def test_poistettava_viite_tulostetaan(tmp_path):
 
     assert "Olet poistamassa seuraavaa viitettä:" in io.outputs
     assert any("[Matti17]" in output for output in io.outputs)
-    
+
+def test_vain_kelvollinen_viite_tallentuu_tiedostoon(tmp_path):
+    path = tmp_path / "refs.json"
+    io = StubIO([
+        "lisaa",
+        "kirja",
+        "book",
+        "Meikäläinen, Maija",
+        "Kolme muskettisoturia",
+        "20a9",
+        "2009",
+        "lopeta"
+    ])
+
+    App(io, path).run()
+
+    saved = load_references(path)
+    assert len(saved) == 1
+    assert saved[0]["type"] == "book"
+    assert saved[0]["year"] == "2009"
