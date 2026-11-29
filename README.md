@@ -36,8 +36,9 @@ Lisää uuden viitteen. Ohjelma kysyy seuraavat tiedot:
 - Julkaisuvuosi
 
 Jos jokin tieto puuttuu tai on virheellinen, ohjelma tulostaa virheilmoituksen
-eikä tallenna viitettä. Onnistuneen lisäyksen jälkeen ohjelma tulostaa
-"Viite lisätty".
+eikä tallenna viitettä. Ohjelma kysyy tietoa, kunnes vastaus on annettu hyväksytyssä muodossa,
+minkä jälkeen käyttäjä pääsee jatkamaan tietojen syöttämistä.
+Onnistuneen lisäyksen jälkeen ohjelma tulostaa "Viite lisätty".
 
 Ohjelma luo viitteelle viiteavaimen automaattisesti: yhdellä tekijällä etunimi
 ja vuoden kaksi viimeistä numeroa (esim. `Matti17`), usealla tekijällä
