@@ -188,23 +188,34 @@ def author_text(reference):
         return "; ".join(authors)
     return authors
 
+def format_authors(authors):
+    """Muuttaa ['Martin, Robert', 'Kela, Anssi'] muotoon 'Robert Martin and Anssi Kela'."""
+    if isinstance(authors, str):  # vanhat tiedostot
+        authors = [authors]
+
+    names = []
+    for author in authors:
+        if "," in author:
+            last, first = [part.strip() for part in author.split(",", 1)]
+            names.append(f"{first} {last}")
+        else:
+            names.append(author.strip())
+
+    if len(names) <= 2:
+        return " and ".join(names)
+    return ", ".join(names[:-1]) + ", and " + names[-1]
 
 def sort_key(reference):
     """Järjestää tekijän ja sitten otsikon mukaan kirjainkoosta riippumatta."""
     return (author_text(reference).casefold(), reference["title"].casefold())
 
 def format_reference(reference):
-    """Muodostaa viitteestä yhden rivin esityksen."""
-
-    authors = author_text(reference)
-
     key = reference.get("key", "-")
     return (
         f"[{key}] "
-        f"{authors} "
-        f"({reference['year']}): "
-        f"{reference['title']} "
-        f"[{reference['type']}]"
+        f"{format_authors(reference['author'])}. "
+        f"{reference['title']}, "
+        f"{reference['year']}."
     )
 
 def main():
