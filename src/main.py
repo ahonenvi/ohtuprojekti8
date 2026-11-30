@@ -5,7 +5,7 @@ from keys import generate_key
 from export import export_bibtex
 from validation import (
     validate_reference, validate_type, validate_authors,
-    validate_title, validate_year,
+    validate_title, validate_year, validate_tags,
 )
 
 DEFAULT_FILE = "references.json"
@@ -13,6 +13,7 @@ EDIT_FIELDS = [
     ("author", "Tekijä"),
     ("title", "Otsikko"),
     ("year", "Vuosi"),
+    ("tags", "Tagit"),
 ]
 
 
@@ -58,6 +59,11 @@ class App:
             "author": self.ask_field("Tekijät: ", validate_authors, parse_authors),
             "title": self.ask_field("Otsikko: ", validate_title),
             "year": self.ask_field("Julkaisuvuosi: ", validate_year),
+            "tags": self.ask_field(
+            "Tagit (erota pilkulla): ",
+             validate_tags,
+             parse_tags,
+              ),
         }
 
         existing_keys = [ref.get("key", "") for ref in self.references]
@@ -127,23 +133,24 @@ class App:
                 return reference
         return None
 
-    def ask_edits(self, reference):
-        """Kysyy kentät nykyiset arvot hakasulkeissa.
-        Palauttaa vain ne kentät, joihin käyttäjä kirjoitti uuden arvon."""
-        changes = {}
+   def ask_edits(self, reference):
+    """Kysyy muokattavat kentät nykyiset arvot näyttäen."""
+    changes = {}
 
-        for field, label in EDIT_FIELDS:
-            if field == "author":
-                current = author_text(reference)
-            else:
-                current = reference[field]
+    for field, label in EDIT_FIELDS:
+        if field == "author":
+            current = author_text(reference)
+        elif field == "tags":
+            current = ", ".join(reference.get("tags", []))
+        else:
+            current = reference[field]
 
-            value = self.io.read(f"{label} [{current}]: ").strip()
+        value = self.io.read(f"{label} [{current}]: ").strip()
 
-            if value:
-                changes[field] = value
+        if value:
+            changes[field] = value
 
-        return changes
+    return changes
 
     def edit_reference(self):
         key = self.io.read("Muokattavan viitteen viiteavain: ").strip()
@@ -169,10 +176,12 @@ class App:
         updated_reference = reference.copy()
 
         for field, value in changes.items():
-            if field == "author":
-                updated_reference[field] = parse_authors(value)
-            else:
-                updated_reference[field] = value.strip()
+    if field == "author":
+        updated_reference[field] = parse_authors(value)
+    elif field == "tags":
+        updated_reference[field] = parse_tags(value)
+    else:
+        updated_reference[field] = value.strip()
 
         errors = validate_reference(updated_reference)
 
@@ -190,7 +199,18 @@ class App:
         self.io.write("Viite päivitetty onnistuneesti.")
 
 def parse_authors(text):
-    return [author.strip() for author in text.split(";") if author.strip()]
+        return [author.strip() for author in text.split(";") if author.strip()
+                
+def parse_tags(text):
+    """Muuttaa pilkulla erotellut tagit listaksi."""
+    tags = [tag.strip() for tag in text.split(",") if tag.strip()]
+
+    unique_tags = []
+    for tag in tags:
+        if tag.casefold() not in [t.casefold() for t in unique_tags]:
+            unique_tags.append(tag)
+
+    return unique_tags
 
 def author_text(reference):
     """Palauttaa tekijät yhtenä merkkijonona (lista tai merkkijono)."""
