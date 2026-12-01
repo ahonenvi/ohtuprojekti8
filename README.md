@@ -57,6 +57,10 @@ Jos viitteitä ei ole, ohjelma kertoo siitä. Komento ei muuta tallennettuja vii
 
 Sulkee ohjelman.
 
+### Muokkaa
+
+Muokkaa viitteen tietoja: Tekijä, Otsikko, vuosi, tagit(pystyy poistamaan myös)
+
 ## Tallennus
 
 Viitteet tallentuvat JSON-muodossa tiedostoon `references.json`, ja ne ladataan
