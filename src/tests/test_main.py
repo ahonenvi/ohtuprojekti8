@@ -446,3 +446,26 @@ def test_tagihaku_ilmoittaa_ei_loytyneista_viitteista(tmp_path):
         "ei löytynyt viitteitä" in output
         for output in io.outputs
     )
+
+
+def test_tagit_voi_poistaa_muokkauksessa(tmp_path):
+    path = tmp_path / "refs.json"
+
+    reference = sample_reference()
+    reference["tags"] = ["python", "ohjelmointi"]
+    save_references([reference], path)
+
+    io = StubIO([
+        "muokkaa",
+        "Matti17",
+        "",
+        "",
+        "",
+        "-",
+        "lopeta"
+    ])
+
+    app = App(io, path)
+    app.run()
+
+    assert app.references[0]["tags"] == []

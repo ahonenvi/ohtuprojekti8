@@ -199,12 +199,15 @@ class App:
             if field == "author":
                 updated_reference[field] = parse_authors(value)
             elif field == "tags":
-                updated_reference[field] = parse_tags(value)
+                if value.strip() == "-":
+                    updated_reference[field] = []
+                else:
+                    updated_reference[field] = parse_tags(value)
             else:
                 updated_reference[field] = value.strip()
 
         errors = validate_reference(updated_reference)
-
+        
         if errors:
             for error in errors:
                 self.io.write(error)
