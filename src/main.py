@@ -32,7 +32,7 @@ class App:
 
     def run(self):
         while True:
-            command = self.io.read("Komento (lisaa, listaa, muokkaa, poista, bibtex tai lopeta): ")
+            command = self.io.read("Komento (lisaa, listaa, muokkaa, poista, export tai lopeta): ")
 
             if command == "lisaa":
                 self.add_reference()
@@ -42,7 +42,7 @@ class App:
                 self.edit_reference()
             elif command == "poista":
                 self.remove_reference()
-            elif command == "bibtex":
+            elif command == "export":
                 export_bibtex(self.references, "references.bib")
             elif command == "lopeta":
                 break

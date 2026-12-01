@@ -7,4 +7,5 @@ dependencies = []
 [dependency-groups]
 dev = [
     "pytest>=9.2.0",
+    "robotframework>=7.5.1",
 ]
