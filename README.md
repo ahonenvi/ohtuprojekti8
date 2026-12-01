@@ -63,7 +63,7 @@ Hakee tagien avulla viitteitä. Ilmoittaa, jos haetulla tagilla ei löytynyt vii
 
 ### Muokkaa
 
-Muokkaa viitteen tietoja: Tekijä, Otsikko, vuosi, tagit(pystyy poistamaan myös)
+Muokkaa viitteen tietoja: Tekijä, Otsikko, vuosi, tagit. Tagit saa poistettua "-"-merkillä.
 
 ## Tallennus
 
