@@ -1,11 +1,12 @@
 
+
 from storage import load_references, save_references
 from validation import validate_reference
 from keys import generate_key
 from export import export_bibtex
 from validation import (
     validate_reference, validate_type, validate_authors,
-    validate_title, validate_year,
+    validate_title, validate_year, validate_tags,
 )
 
 DEFAULT_FILE = "references.json"
@@ -13,6 +14,7 @@ EDIT_FIELDS = [
     ("author", "Tekijä"),
     ("title", "Otsikko"),
     ("year", "Vuosi"),
+    ("tags", "Tagit"),
 ]
 
 
@@ -32,12 +34,14 @@ class App:
 
     def run(self):
         while True:
-            command = self.io.read("Komento (lisaa, listaa, muokkaa, poista, bibtex tai lopeta): ")
+            command = self.io.read("Komento (lisaa, listaa, hae, muokkaa, poista, bibtex tai lopeta): ")
 
             if command == "lisaa":
                 self.add_reference()
             elif command == "listaa":
                 self.list_references()
+            elif command == "hae":
+                             self.search_by_tag()    
             elif command == "muokkaa":
                 self.edit_reference()
             elif command == "poista":
@@ -58,6 +62,11 @@ class App:
             "author": self.ask_field("Tekijät: ", validate_authors, parse_authors),
             "title": self.ask_field("Otsikko: ", validate_title),
             "year": self.ask_field("Julkaisuvuosi: ", validate_year),
+            "tags": self.ask_field(
+                "Tagit (erota pilkulla): ",
+                validate_tags,
+                parse_tags,
+            ),
         }
 
         existing_keys = [ref.get("key", "") for ref in self.references]
@@ -90,6 +99,23 @@ class App:
 
         for reference in sorted(self.references, key=sort_key):
             self.io.write(format_reference(reference))
+    def search_by_tag(self):
+        tag = self.io.read("Anna haettava tagi: ").strip()
+
+        results = [
+        reference
+        for reference in self.references
+        if tag.casefold() in [
+            item.casefold() for item in reference.get("tags", [])
+        ]
+    ]
+
+        if not results:
+           self.io.write(f"Tagilla '{tag}' ei löytynyt viitteitä.")
+           return
+
+        for reference in sorted(results, key=sort_key):
+           self.io.write(format_reference(reference))        
 
     def remove_reference(self):
         if not self.references:
@@ -128,13 +154,14 @@ class App:
         return None
 
     def ask_edits(self, reference):
-        """Kysyy kentät nykyiset arvot hakasulkeissa.
-        Palauttaa vain ne kentät, joihin käyttäjä kirjoitti uuden arvon."""
+        """Kysyy muokattavat kentät nykyiset arvot näyttäen."""
         changes = {}
 
         for field, label in EDIT_FIELDS:
             if field == "author":
                 current = author_text(reference)
+            elif field == "tags":
+                current = ", ".join(reference.get("tags", []))
             else:
                 current = reference[field]
 
@@ -161,7 +188,7 @@ class App:
 
     def apply_edits(self, reference, changes):
         """Validoi, päivittää ja tallentaa viitteen muokkaukset."""
-        
+
         if not changes:
             self.io.write("Mitään muutoksia ei tehty.")
             return
@@ -171,11 +198,16 @@ class App:
         for field, value in changes.items():
             if field == "author":
                 updated_reference[field] = parse_authors(value)
+            elif field == "tags":
+                if value.strip() == "-":
+                    updated_reference[field] = []
+                else:
+                    updated_reference[field] = parse_tags(value)
             else:
                 updated_reference[field] = value.strip()
 
         errors = validate_reference(updated_reference)
-
+        
         if errors:
             for error in errors:
                 self.io.write(error)
@@ -189,8 +221,6 @@ class App:
 
         self.io.write("Viite päivitetty onnistuneesti.")
 
-def parse_authors(text):
-    return [author.strip() for author in text.split(";") if author.strip()]
 
 def author_text(reference):
     """Palauttaa tekijät yhtenä merkkijonona (lista tai merkkijono)."""
@@ -198,6 +228,23 @@ def author_text(reference):
     if isinstance(authors, list):
         return "; ".join(authors)
     return authors
+
+
+def parse_authors(text):
+    return [author.strip() for author in text.split(";") if author.strip()]
+
+
+def parse_tags(text):
+    """Muuttaa pilkulla erotellut tagit listaksi."""
+    tags = [tag.strip() for tag in text.split(",") if tag.strip()]
+
+    unique_tags = []
+    for tag in tags:
+        if tag.casefold() not in [t.casefold() for t in unique_tags]:
+            unique_tags.append(tag)
+
+    return unique_tags
+
 
 def format_authors(authors):
     """Muuttaa ['Martin, Robert', 'Kela, Anssi'] muotoon 'Robert Martin and Anssi Kela'."""
@@ -216,17 +263,23 @@ def format_authors(authors):
         return " and ".join(names)
     return ", ".join(names[:-1]) + ", and " + names[-1]
 
+
 def sort_key(reference):
     """Järjestää tekijän ja sitten otsikon mukaan kirjainkoosta riippumatta."""
     return (author_text(reference).casefold(), reference["title"].casefold())
 
+
 def format_reference(reference):
     key = reference.get("key", "-")
+    tags = reference.get("tags", [])
+    tag_text = f" | Tagit: {', '.join(tags)}" if tags else ""
+
     return (
         f"[{key}] "
         f"{format_authors(reference['author'])}. "
         f"{reference['title']}, "
         f"{reference['year']}."
+        f"{tag_text}"
     )
 
 def main():
@@ -235,4 +288,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-

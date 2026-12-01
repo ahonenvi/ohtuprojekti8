@@ -57,6 +57,14 @@ Jos viitteitä ei ole, ohjelma kertoo siitä. Komento ei muuta tallennettuja vii
 
 Sulkee ohjelman.
 
+### hae
+
+Hakee tagien avulla viitteitä. Ilmoittaa, jos haetulla tagilla ei löytynyt viitteitä. 
+
+### Muokkaa
+
+Muokkaa viitteen tietoja: Tekijä, Otsikko, vuosi, tagit. Tagit saa poistettua "-"-merkillä.
+
 ## Tallennus
 
 Viitteet tallentuvat JSON-muodossa tiedostoon `references.json`, ja ne ladataan
