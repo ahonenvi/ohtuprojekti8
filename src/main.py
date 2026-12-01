@@ -249,13 +249,16 @@ def sort_key(reference):
 
 def format_reference(reference):
     key = reference.get("key", "-")
+    tags = reference.get("tags", [])
+    tag_text = f" | Tagit: {', '.join(tags)}" if tags else ""
+
     return (
         f"[{key}] "
         f"{format_authors(reference['author'])}. "
         f"{reference['title']}, "
         f"{reference['year']}."
+        f"{tag_text}"
     )
-
 
 def main():
     App(ConsoleIO()).run()
