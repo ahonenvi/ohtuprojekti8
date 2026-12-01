@@ -2,6 +2,8 @@
 Documentation     Testi bibtex exporttaamiselle
 Library     Process
 Library     OperatingSystem
+Test Setup       Remove File    references.bib
+Test Teardown    Remove File    references.bib
 
 *** Test Cases ***
 Export viitteet bibtex-muodossa
