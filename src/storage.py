@@ -19,6 +19,10 @@ def load_references(file_path):
 
     try:
         with open(file_path, "r", encoding="utf-8") as file:
-            return json.load(file)
+            references = json.load(file)
+
+    
+        return references
+
     except json.JSONDecodeError:
         return []

@@ -53,9 +53,22 @@ Tulostaa kaikki tallennetut viitteet, yksi viite per rivi muodossa:
     [viiteavain] Tekijä. Otsikko, vuosi
 
 Jos viitteitä ei ole, ohjelma kertoo siitä. Komento ei muuta tallennettuja viitteitä.
+
+### export
+
+Lisää tallennetut viitteet BibTeX-muodossa `references.bib`-kansioon.
+
 ### lopeta
 
 Sulkee ohjelman.
+
+### hae
+
+Hakee tagien avulla viitteitä. Ilmoittaa, jos haetulla tagilla ei löytynyt viitteitä. 
+
+### Muokkaa
+
+Muokkaa viitteen tietoja: Tekijä, Otsikko, vuosi, tagit. Tagit saa poistettua "-"-merkillä.
 
 ## Tallennus
 

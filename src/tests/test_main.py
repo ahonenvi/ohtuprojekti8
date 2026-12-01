@@ -28,6 +28,7 @@ class TestLisaaKomento(unittest.TestCase):
             "Meikäläinen, Maija",
             "Kolme muskettisoturia",
             "2009",
+            "",
             "lopeta"
         ])
 
@@ -49,6 +50,7 @@ def test_useita_tekijoita(tmp_path):
             "Meikäläinen, Maija; Ankka, Aku",
             "Kolme muskettisoturia",
             "2009",
+            "",
             "lopeta"
         ])
 
@@ -69,6 +71,7 @@ def test_virheellinen_vuosi_kysytaan_heti_uudelleen(tmp_path):
         "Kolme muskettisoturia",
         "20a9",
         "2009",
+        "",
         "lopeta"
     ])
 
@@ -87,6 +90,7 @@ def test_virheellinen_tekija_kysytaan_uudelleen(tmp_path):
         "Meikäläinen, Matti",
         "Otsikko",
         "2009",
+        "",
         "lopeta"
     ])
 
@@ -105,6 +109,7 @@ def test_tyhja_otsikko_kysytaan_uudelleen(tmp_path):
         "",
         "Otsikko",
         "2009",
+        "",
         "lopeta"
     ])
 
@@ -123,6 +128,7 @@ def test_virhe_tulee_ennen_seuraavaa_kysymysta(tmp_path):
         "Meikäläinen, Maija",
         "Kolme muskettisoturia",
         "2009",
+        "",
         "lopeta"
     ])
 
@@ -157,7 +163,7 @@ def sample_reference():
 def test_muokkaus_kysyy_kentat_ja_nayttaa_nykyiset_arvot(tmp_path):
     path = tmp_path / "refs.json"
     save_references([sample_reference()], path)
-    io = StubIO(["muokkaa", "Matti17", "", "", "", "lopeta"])
+    io = StubIO(["muokkaa", "Matti17", "", "", "", "", "lopeta"])
 
     App(io, path).run()
 
@@ -169,7 +175,7 @@ def test_muokkaus_kysyy_kentat_ja_nayttaa_nykyiset_arvot(tmp_path):
 def test_muokkaus_tulostaa_otsikkorivin_ja_tyhjan_rivin(tmp_path):
     path = tmp_path / "refs.json"
     save_references([sample_reference()], path)
-    io = StubIO(["muokkaa", "Matti17", "", "", "", "lopeta"])
+    io = StubIO(["muokkaa", "Matti17", "", "", "", "",  "lopeta"])
 
     App(io, path).run()
 
@@ -188,7 +194,7 @@ def test_muokkaus_tuntemattomalla_avaimella_ilmoittaa_virheen(tmp_path):
 
 
 def test_ask_edits_palauttaa_vain_syotetyt_kentat(tmp_path):
-    io = StubIO(["", "Uusi otsikko", ""])
+    io = StubIO(["", "Uusi otsikko", "", ""])
     app = App(io, tmp_path / "refs.json")
 
     changes = app.ask_edits(sample_reference())
@@ -205,6 +211,7 @@ def test_muokkaus_tallentuu(tmp_path):
         "",
         "Uusi otsikko",
         "",
+        "", 
         "lopeta"
     ])
 
@@ -227,6 +234,7 @@ def test_enter_sailyttaa_vanhat_arvot(tmp_path):
         "",
         "",
         "",
+        "",
         "lopeta"
     ])
 
@@ -245,6 +253,7 @@ def test_virheellista_muokkausta_ei_tallenneta(tmp_path):
         "",
         "",
         "20a9",
+        "",
         "lopeta"
     ])
 
@@ -353,6 +362,7 @@ def test_vain_kelvollinen_viite_tallentuu_tiedostoon(tmp_path):
         "Kolme muskettisoturia",
         "20a9",
         "2009",
+        "",
         "lopeta"
     ])
 
@@ -362,3 +372,100 @@ def test_vain_kelvollinen_viite_tallentuu_tiedostoon(tmp_path):
     assert len(saved) == 1
     assert saved[0]["type"] == "book"
     assert saved[0]["year"] == "2009"
+
+def test_tagit_tallentuvat_lisattaessa(tmp_path):
+    io = StubIO([
+        "lisaa",
+        "book",
+        "Meikäläinen, Maija",
+        "Kolme muskettisoturia",
+        "2009",
+        "scifi, klassikko",
+        "lopeta"
+    ])
+
+    app = App(io, tmp_path / "refs.json")
+    app.run()
+
+    assert app.references[0]["tags"] == ["scifi", "klassikko"]
+
+
+def test_tagit_tallentuvat_muokatessa(tmp_path):
+    path = tmp_path / "refs.json"
+    save_references([sample_reference()], path)
+
+    io = StubIO([
+        "muokkaa",
+        "Matti17",
+        "",
+        "",
+        "",
+        "scifi, klassikko",
+        "lopeta"
+    ])
+
+    app = App(io, path)
+    app.run()
+
+    assert app.references[0]["tags"] == ["scifi", "klassikko"]
+
+def test_tagihaku_loytaa_viitteen(tmp_path):
+    reference = sample_reference()
+    reference["tags"] = ["python", "ohjelmointi"]
+    save_references([reference], tmp_path / "refs.json")
+
+    io = StubIO(["hae", "python", "lopeta"])
+    app = App(io, tmp_path / "refs.json")
+    app.run()
+
+    assert any("[Matti17]" in output for output in io.outputs)
+
+
+def test_tagihaku_ei_valita_kirjainkoosta(tmp_path):
+    reference = sample_reference()
+    reference["tags"] = ["Python"]
+    save_references([reference], tmp_path / "refs.json")
+
+    io = StubIO(["hae", "python", "lopeta"])
+    app = App(io, tmp_path / "refs.json")
+    app.run()
+
+    assert any("[Matti17]" in output for output in io.outputs)
+
+
+def test_tagihaku_ilmoittaa_ei_loytyneista_viitteista(tmp_path):
+    reference = sample_reference()
+    reference["tags"] = ["python"]
+    save_references([reference], tmp_path / "refs.json")
+
+    io = StubIO(["hae", "java", "lopeta"])
+    app = App(io, tmp_path / "refs.json")
+    app.run()
+
+    assert any(
+        "ei löytynyt viitteitä" in output
+        for output in io.outputs
+    )
+
+
+def test_tagit_voi_poistaa_muokkauksessa(tmp_path):
+    path = tmp_path / "refs.json"
+
+    reference = sample_reference()
+    reference["tags"] = ["python", "ohjelmointi"]
+    save_references([reference], path)
+
+    io = StubIO([
+        "muokkaa",
+        "Matti17",
+        "",
+        "",
+        "",
+        "-",
+        "lopeta"
+    ])
+
+    app = App(io, path)
+    app.run()
+
+    assert app.references[0]["tags"] == []
