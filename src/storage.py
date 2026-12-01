@@ -21,9 +21,7 @@ def load_references(file_path):
         with open(file_path, "r", encoding="utf-8") as file:
             references = json.load(file)
 
-        for reference in references:
-            reference.setdefault("tags", [])
-
+    
         return references
 
     except json.JSONDecodeError:
