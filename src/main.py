@@ -34,9 +34,7 @@ class App:
 
     def run(self):
         while True:
-bibtex
             command = self.io.read("Komento (lisaa, listaa, hae, muokkaa, poista, bibtex, export tai lopeta): ")
-main
 
             if command == "lisaa":
                 self.add_reference()
