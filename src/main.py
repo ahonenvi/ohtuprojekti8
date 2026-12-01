@@ -34,12 +34,14 @@ class App:
 
     def run(self):
         while True:
-            command = self.io.read("Komento (lisaa, listaa, muokkaa, poista, bibtex tai lopeta): ")
+            command = self.io.read("Komento (lisaa, listaa, hae, muokkaa, poista, bibtex tai lopeta): ")
 
             if command == "lisaa":
                 self.add_reference()
             elif command == "listaa":
                 self.list_references()
+            elif command == "hae":
+                             self.search_by_tag()    
             elif command == "muokkaa":
                 self.edit_reference()
             elif command == "poista":
@@ -97,6 +99,23 @@ class App:
 
         for reference in sorted(self.references, key=sort_key):
             self.io.write(format_reference(reference))
+    def search_by_tag(self):
+        tag = self.io.read("Anna haettava tagi: ").strip()
+
+        results = [
+        reference
+        for reference in self.references
+        if tag.casefold() in [
+            item.casefold() for item in reference.get("tags", [])
+        ]
+    ]
+
+        if not results:
+           self.io.write(f"Tagilla '{tag}' ei löytynyt viitteitä.")
+           return
+
+        for reference in sorted(results, key=sort_key):
+           self.io.write(format_reference(reference))        
 
     def remove_reference(self):
         if not self.references:

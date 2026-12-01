@@ -408,3 +408,41 @@ def test_tagit_tallentuvat_muokatessa(tmp_path):
     app.run()
 
     assert app.references[0]["tags"] == ["scifi", "klassikko"]
+
+def test_tagihaku_loytaa_viitteen(tmp_path):
+    reference = sample_reference()
+    reference["tags"] = ["python", "ohjelmointi"]
+    save_references([reference], tmp_path / "refs.json")
+
+    io = StubIO(["hae", "python", "lopeta"])
+    app = App(io, tmp_path / "refs.json")
+    app.run()
+
+    assert any("[Matti17]" in output for output in io.outputs)
+
+
+def test_tagihaku_ei_valita_kirjainkoosta(tmp_path):
+    reference = sample_reference()
+    reference["tags"] = ["Python"]
+    save_references([reference], tmp_path / "refs.json")
+
+    io = StubIO(["hae", "python", "lopeta"])
+    app = App(io, tmp_path / "refs.json")
+    app.run()
+
+    assert any("[Matti17]" in output for output in io.outputs)
+
+
+def test_tagihaku_ilmoittaa_ei_loytyneista_viitteista(tmp_path):
+    reference = sample_reference()
+    reference["tags"] = ["python"]
+    save_references([reference], tmp_path / "refs.json")
+
+    io = StubIO(["hae", "java", "lopeta"])
+    app = App(io, tmp_path / "refs.json")
+    app.run()
+
+    assert any(
+        "ei löytynyt viitteitä" in output
+        for output in io.outputs
+    )
