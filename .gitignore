@@ -3,3 +3,6 @@ __pycache__
 .pytest_cache
 references.json
 references.bib
+.coverage
+coverage.xml
+htmlcov/

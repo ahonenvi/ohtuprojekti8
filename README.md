@@ -2,6 +2,7 @@
 
 ## Projektin dokumentit
 
+Testikattavuus: [![codecov](https://codecov.io/github/ahonenvi/ohtuprojekti8/graph/badge.svg?token=9OIL2WCRGM)](https://codecov.io/github/ahonenvi/ohtuprojekti8)
 Backlog:[Google Sheets](https://docs.google.com/spreadsheets/d/1WEF7D19tYA4jiRd3K7fiMO6fH5h0ZEb97zJawraTAos/edit?gid=1#gid=1)
 
 ## Definition of done
@@ -85,3 +86,4 @@ aiemmin tallennetut viitteet. Tiedosto on `.gitignore`ssa, eikä se kuulu repoon
     uv run pytest
 
 Testit käyttävät väliaikaisia tiedostoja, eivätkä ne koske oikeaan `references.json`-tiedostoon.
+
