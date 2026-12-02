@@ -1,7 +1,6 @@
-from pathlib import Path
-
 # muuttaa references.json-tiedoston viitteet bibtex-muotoon
 # ja kirjoittaa ne tiedostoon references.bib
+
 
 # references bibtex-muotoon
 def to_bibtex(reference):
@@ -15,15 +14,16 @@ def to_bibtex(reference):
         f"}}"
     )
 
+
 # luo bib-tiedoston ja kirjoittaa sinne
 def export_bibtex(references, file_path):
-        file_path = "references.bib"
+    file_path = "references.bib"
 
-        if not references:
-             print("Ei ole viitteitä!")
-             return
+    if not references:
+        print("Ei ole viitteitä!")
+        return
 
-        with open(file_path, "w", encoding="utf-8") as file:
-            for reference in references:
-                 bibtex = to_bibtex(reference)
-                 file.write(bibtex+"\n\n")
+    with open(file_path, "w", encoding="utf-8") as file:
+        for reference in references:
+            bibtex = to_bibtex(reference)
+            file.write(bibtex + "\n\n")

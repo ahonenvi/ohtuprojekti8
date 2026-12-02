@@ -50,7 +50,7 @@ def test_split_authors():
 def test_name_parts():
     assert name_parts("Meikäläinen, Matti") == ("Meikäläinen", "Matti")
 
+
 def test_author_list_is_accepted():
     assert generate_key(["Meikäläinen, Matti", "Niinistö, Sauli"], "2020") == "MN20"
     assert generate_key(["Meikäläinen, Matti"], "2017") == "Matti17"
-    

@@ -1,7 +1,5 @@
-
 from itertools import count
 from string import ascii_lowercase
-
 
 
 def split_authors(author_field):
@@ -29,10 +27,10 @@ def _base_key(author_field, year):
     if len(authors) == 1:
         surname, first = name_parts(authors[0])
         name = first.split()[0] if first else surname
-        return name + year[-2:]                   # Matti17
+        return name + year[-2:]  # Matti17
 
     initials = "".join(name_parts(a)[0][:1] for a in authors)
-    return initials + year[-2:]                   # MN20
+    return initials + year[-2:]  # MN20
 
 
 def _candidates(base):
@@ -51,3 +49,5 @@ def generate_key(author_field, year, existing_keys=()):
     for candidate in _candidates(base):
         if candidate.lower() not in used:
             return candidate
+
+    raise RuntimeError("Uniikkia avainta ei voitu luoda")

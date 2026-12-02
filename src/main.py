@@ -1,12 +1,12 @@
-
-
 from storage import load_references, save_references
-from validation import validate_reference
 from keys import generate_key
 from export import export_bibtex
-from validation import (
-    validate_reference, validate_type, validate_authors,
-    validate_title, validate_year, validate_tags,
+from validation import (validate_reference,
+    validate_type,
+    validate_authors,
+    validate_title,
+    validate_year,
+    validate_tags,
 )
 
 DEFAULT_FILE = "references.json"
@@ -34,14 +34,16 @@ class App:
 
     def run(self):
         while True:
-            command = self.io.read("Komento (lisaa, listaa, hae, muokkaa, poista, bibtex, export tai lopeta): ")
+            command = self.io.read(
+                "Komento (lisaa, listaa, hae, muokkaa, poista, bibtex, export tai lopeta): "
+            )
 
             if command == "lisaa":
                 self.add_reference()
             elif command == "listaa":
                 self.list_references()
             elif command == "hae":
-                             self.search_by_tag()    
+                self.search_by_tag()
             elif command == "muokkaa":
                 self.edit_reference()
             elif command == "poista":
@@ -70,9 +72,7 @@ class App:
         }
 
         existing_keys = [ref.get("key", "") for ref in self.references]
-        reference["key"] = generate_key(
-            reference["author"], reference["year"], existing_keys
-        )
+        reference["key"] = generate_key(reference["author"], reference["year"], existing_keys)
 
         self.references.append(reference)
         save_references(self.references, self.file_path)
@@ -99,23 +99,22 @@ class App:
 
         for reference in sorted(self.references, key=sort_key):
             self.io.write(format_reference(reference))
+
     def search_by_tag(self):
         tag = self.io.read("Anna haettava tagi: ").strip()
 
         results = [
-        reference
-        for reference in self.references
-        if tag.casefold() in [
-            item.casefold() for item in reference.get("tags", [])
+            reference
+            for reference in self.references
+            if tag.casefold() in [item.casefold() for item in reference.get("tags", [])]
         ]
-    ]
 
         if not results:
-           self.io.write(f"Tagilla '{tag}' ei löytynyt viitteitä.")
-           return
+            self.io.write(f"Tagilla '{tag}' ei löytynyt viitteitä.")
+            return
 
         for reference in sorted(results, key=sort_key):
-           self.io.write(format_reference(reference))        
+            self.io.write(format_reference(reference))
 
     def remove_reference(self):
         if not self.references:
@@ -124,10 +123,7 @@ class App:
 
         key = self.io.read("Anna poistettavan viitteen avain: ")
 
-        reference = next(
-            (ref for ref in self.references if ref.get("key") == key),
-            None
-        )
+        reference = next((ref for ref in self.references if ref.get("key") == key), None)
 
         if reference is None:
             self.io.write("Viitettä ei löytynyt.")
@@ -136,9 +132,7 @@ class App:
         self.io.write("Olet poistamassa seuraavaa viitettä:")
         self.io.write(format_reference(reference))
 
-        confirmation = self.io.read(
-            "Haluatko varmasti poistaa viitteen? (kyllä/ei): "
-        ).lower()
+        confirmation = self.io.read("Haluatko varmasti poistaa viitteen? (kyllä/ei): ").lower()
 
         if confirmation == "kyllä":
             self.references.remove(reference)
@@ -207,7 +201,7 @@ class App:
                 updated_reference[field] = value.strip()
 
         errors = validate_reference(updated_reference)
-        
+
         if errors:
             for error in errors:
                 self.io.write(error)
@@ -281,6 +275,7 @@ def format_reference(reference):
         f"{reference['year']}."
         f"{tag_text}"
     )
+
 
 def main():
     App(ConsoleIO()).run()
