@@ -1,8 +1,4 @@
 import json
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from storage import save_references, load_references
 
@@ -13,7 +9,7 @@ def test_save_references(tmp_path):
             "type": "kirja",
             "author": "Meikäläinen, Maija",
             "title": "Kolme muskettisoturia",
-            "year": "2009"
+            "year": "2009",
         }
     ]
 
@@ -35,7 +31,7 @@ def test_load_references(tmp_path):
             "type": "kirja",
             "author": "Meikäläinen, Maija",
             "title": "Kolme muskettisoturia",
-            "year": "2009"
+            "year": "2009",
         }
     ]
 
@@ -55,6 +51,7 @@ def test_load_references_when_file_does_not_exist(tmp_path):
     loaded_references = load_references(file_path)
 
     assert loaded_references == []
+
 
 def test_load_references_with_invalid_json(tmp_path):
     file_path = tmp_path / "references.json"

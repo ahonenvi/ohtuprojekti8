@@ -1,13 +1,10 @@
-
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-
 import pytest
 from validation import (
-    validate_reference, validate_type, validate_authors,
-    validate_title, validate_year,
+    validate_reference,
+    validate_type,
+    validate_authors,
+    validate_title,
+    validate_year,
 )
 
 
@@ -16,25 +13,19 @@ def test_valid_reference():
         "type": "book",
         "author": ["Meikäläinen, Maija"],
         "title": "Kolme muskettisoturia",
-        "year": "2009"
+        "year": "2009",
     }
 
     assert validate_reference(reference) == []
 
 
-@pytest.mark.parametrize("year", [
-    "09",
-    "200",
-    "20099",
-    "20a9",
-    ""
-])
+@pytest.mark.parametrize("year", ["09", "200", "20099", "20a9", ""])
 def test_invalid_year(year):
     reference = {
         "type": "book",
         "author": ["Meikäläinen, Maija"],
         "title": "Kolme muskettisoturia",
-        "year": year
+        "year": year,
     }
 
     errors = validate_reference(reference)
@@ -43,12 +34,7 @@ def test_invalid_year(year):
 
 
 def test_missing_author():
-    reference = {
-        "type": "book",
-        "author": [],
-        "title": "Kolme muskettisoturia",
-        "year": "2009"
-    }
+    reference = {"type": "book", "author": [], "title": "Kolme muskettisoturia", "year": "2009"}
 
     errors = validate_reference(reference)
 
@@ -69,16 +55,12 @@ def test_tekijat_erotettu_pilkulla_puolipisteen_sijaan():
 
 
 def test_missing_title():
-    reference = {
-        "type": "book",
-        "author": ["Meikäläinen, Maija"],
-        "title": "",
-        "year": "2009"
-    }
+    reference = {"type": "book", "author": ["Meikäläinen, Maija"], "title": "", "year": "2009"}
 
     errors = validate_reference(reference)
 
     assert len(errors) > 0
+
 
 def test_tuntematon_tyyppi_antaa_virheen():
     reference = {
@@ -104,12 +86,13 @@ def test_sallitut_tyypit_hyvaksytaan():
 
         assert validate_reference(reference) == []
 
+
 def test_validate_year_virheilmoitus():
     assert validate_year("20a9") == ["Julkaisuvuoden pitää olla nelinumeroinen"]
 
 
 def test_validate_year_kelvollinen():
-    assert validate_year("2009") == []
+    assert not validate_year("2009")
 
 
 def test_validate_title_tyhja():
@@ -117,7 +100,7 @@ def test_validate_title_tyhja():
 
 
 def test_validate_title_kelvollinen():
-    assert validate_title("Clean Code") == []
+    assert not validate_title("Liisa Ihmemaassa")
 
 
 def test_validate_authors_tyhja_lista():
@@ -132,7 +115,7 @@ def test_validate_authors_pilkku_puuttuu():
 
 
 def test_validate_authors_kelvollinen():
-    assert validate_authors(["Meikäläinen, Maija", "Ankka, Aku"]) == []
+    assert not validate_authors(["Meikäläinen, Maija", "Ankka, Aku"])
 
 
 def test_validate_type_tuntematon():
@@ -142,4 +125,4 @@ def test_validate_type_tuntematon():
 
 
 def test_validate_type_kelvollinen():
-    assert validate_type("book") == []
+    assert not validate_type("book")

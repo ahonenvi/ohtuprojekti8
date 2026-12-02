@@ -1,4 +1,3 @@
-
 import re
 
 ALLOWED_TYPES = ("book", "article", "inproceedings")
@@ -47,7 +46,6 @@ def validate_reference(reference):
     return (
         validate_type(reference.get("type", ""))
         + validate_authors(reference.get("author", []))
-        
         + validate_title(reference.get("title", ""))
         + validate_year(reference.get("year", ""))
         + validate_tags(reference.get("tags", []))
