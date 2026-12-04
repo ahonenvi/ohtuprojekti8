@@ -4,6 +4,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+
 API_URL = "https://api.crossref.org/works/"
 DOI_PATTERN = re.compile(r"10\.\d{4,9}/\S+")
 
@@ -81,4 +82,3 @@ def parse_crossref(message):
             break
 
     return {"type": ref_type, "author": authors, "title": title, "year": year}
-    

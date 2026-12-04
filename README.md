@@ -47,6 +47,13 @@ sukunimien alkukirjaimet ja vuoden kaksi viimeistä numeroa (esim. `MN20`).
 Useampi tekijä erotetaan puolipisteellä (`Meikäläinen, Matti; Niinistö, Sauli`).
 Jos avain on jo käytössä, perään lisätään kirjain (`Matti17a`).
 
+### doi
+
+Hakee viitteen tiedot DOI-tunnisteella Crossref-palvelusta ja tallentaa viitteen.
+Voit antaa tunnisteen (`10.1145/2380552.2380613`) tai linkin (`https://doi.org/...`
+tai ACM:n sivun osoite). Tuetut tyypit: kirja, lehtiartikkeli ja konferenssiartikkeli.
+Haku vaatii internet-yhteyden.
+
 ### listaa
 
 Tulostaa kaikki tallennetut viitteet, yksi viite per rivi muodossa:
