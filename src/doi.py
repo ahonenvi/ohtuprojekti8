@@ -48,12 +48,12 @@ def fetch_crossref(doi):
             return json.load(response)["message"]
     except urllib.error.HTTPError as error:
         if error.code == 404:
-            raise DoiError("DOI-tunnistetta ei löytynyt")
-        raise DoiError(f"Haku epäonnistui (HTTP {error.code})")
-    except (urllib.error.URLError, TimeoutError):
-        raise DoiError("Yhteyttä palveluun ei saatu")
-    except (json.JSONDecodeError, KeyError):
-        raise DoiError("Palvelun vastaus oli virheellinen")
+            raise DoiError("DOI-tunnistetta ei löytynyt") from error
+        raise DoiError(f"Haku epäonnistui (HTTP {error.code})") from error
+    except (urllib.error.URLError, TimeoutError) as error:
+        raise DoiError("Yhteyttä palveluun ei saatu") from error
+    except (json.JSONDecodeError, KeyError) as error:
+        raise DoiError("Palvelun vastaus oli virheellinen") from error
 
 
 def parse_crossref(message):
