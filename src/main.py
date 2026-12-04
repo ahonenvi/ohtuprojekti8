@@ -9,6 +9,8 @@ from validation import (validate_reference,
     validate_tags,
 )
 
+from doi import DoiError, fetch_crossref, normalize_doi, parse_crossref
+
 DEFAULT_FILE = "references.json"
 EDIT_FIELDS = [
     ("author", "Tekijä"),
@@ -35,11 +37,13 @@ class App:
     def run(self):
         while True:
             command = self.io.read(
-                "Komento (lisaa, listaa, hae, muokkaa, poista, bibtex, export tai lopeta): "
+                "Komento (lisaa, doi, listaa, hae, muokkaa, poista, bibtex, export tai lopeta): "
             )
 
             if command == "lisaa":
                 self.add_reference()
+            elif command == "doi":
+                self.add_from_doi()
             elif command == "listaa":
                 self.list_references()
             elif command == "hae":
@@ -71,12 +75,43 @@ class App:
             ),
         }
 
+        self.store_reference(reference)
+
+    def store_reference(self, reference):
         existing_keys = [ref.get("key", "") for ref in self.references]
-        reference["key"] = generate_key(reference["author"], reference["year"], existing_keys)
+        reference["key"] = generate_key(
+            reference["author"], reference["year"], existing_keys
+        )
 
         self.references.append(reference)
         save_references(self.references, self.file_path)
         self.io.write(f"Viite lisätty, viiteavain: {reference['key']}")
+
+    def add_from_doi(self):
+        text = self.io.read("DOI-tunniste (esim. 10.1145/2380552.2380613): ")
+        doi = normalize_doi(text)
+
+        if doi is None:
+            self.io.write("DOI-tunniste on virheellinen. Muoto on 10.xxxx/tunniste")
+            return
+
+        self.io.write("Haetaan tietoja...")
+
+        try:
+            reference = parse_crossref(fetch_crossref(doi))
+        except DoiError as error:
+            self.io.write(str(error))
+            self.io.write("Viitettä ei tallennettu")
+            return
+
+        reference["tags"] = []
+
+        if not reference["author"] or not reference["title"] or not reference["year"]:
+            self.io.write("Haetuista tiedoista puuttui tekijä, otsikko tai vuosi")
+            self.io.write("Viitettä ei tallennettu")
+            return
+
+        self.store_reference(reference)
 
     def ask_field(self, prompt, validator, parser=None):
         """Kysyy kenttää, kunnes syöte läpäisee tarkistuksen."""
