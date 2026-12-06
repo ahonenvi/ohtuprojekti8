@@ -37,7 +37,7 @@ class App:
     def run(self):
         while True:
             command = self.io.read(
-                "Komento (lisaa, doi, listaa, hae, muokkaa, poista, bibtex, export tai lopeta): "
+                "Komento (lisaa, doi, listaa, hae, muokkaa, poista, export tai lopeta): "
             )
 
             if command == "lisaa":
