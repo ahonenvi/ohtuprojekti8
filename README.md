@@ -22,8 +22,11 @@ Tarvitset uv komentorivityökalun. Lataa repositorio ja asenna riippuvuudet:
 
 ## Käynnistys
 
-    cd src
-    uv run python main.py
+    uv run python src/main.py
+
+Git Bashissa:
+
+    winpty uv run python src/main.py
 
 ## Komennot
 
