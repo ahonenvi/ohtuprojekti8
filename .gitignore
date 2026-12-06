@@ -6,3 +6,6 @@ references.bib
 .coverage
 coverage.xml
 htmlcov/
+log.html
+output.xml
+report.html
