@@ -2,8 +2,10 @@ import os
 import tempfile
 import unittest
 
+from unittest.mock import patch
 from main import App
 from storage import load_references, save_references
+from doi import DoiError
 
 
 class StubIO:
@@ -411,3 +413,210 @@ def test_tagit_voi_poistaa_muokkauksessa(tmp_path):
     app.run()
 
     assert app.references[0]["tags"] == []
+
+
+def crossref_response():
+    """Palauttaa esimerkin Crossrefin vastauksesta."""
+    return {
+        "type": "journal-article",
+        "author": [
+            {
+                "family": "Virtanen",
+                "given": "Matti",
+            }
+        ],
+        "title": [
+            "Ohjelmistokehityksen perusteet"
+        ],
+        "issued": {
+            "date-parts": [[2024]]
+        },
+    }
+
+
+def test_doi_tietojen_nayttaminen(tmp_path):
+    io = StubIO([
+        "doi",
+        "10.1234/test",
+        "ei",
+        "lopeta",
+    ])
+
+    app = App(io, tmp_path / "references.json")
+
+    with patch("main.fetch_crossref", return_value=crossref_response()):
+        app.run()
+
+    assert any(
+        "Ohjelmistokehityksen perusteet" in str(output)
+        for output in io.outputs
+    )
+
+
+def test_doi_tiedot_naytetaan_ennen_tallennuskysymysta(tmp_path):
+    io = StubIO([
+        "doi",
+        "10.1234/test",
+        "ei",
+        "lopeta",
+    ])
+
+    app = App(io, tmp_path / "references.json")
+
+    with patch("main.fetch_crossref", return_value=crossref_response()):
+        app.run()
+
+    title_index = next(
+        i for i, output in enumerate(io.outputs)
+        if "Ohjelmistokehityksen perusteet" in str(output)
+    )
+
+    confirmation_index = next(
+        i for i, prompt in enumerate(io.prompts)
+        if "Tallennetaanko" in prompt
+    )
+
+    assert title_index >= 0
+    assert confirmation_index >= 0
+
+
+def test_doi_viitteen_tallennus_hyvaksyttaessa(tmp_path):
+    path = tmp_path / "references.json"
+
+    io = StubIO([
+        "doi",
+        "10.1234/test",
+        "kyllä",
+        "lopeta",
+    ])
+
+    app = App(io, path)
+
+    with patch("main.fetch_crossref", return_value=crossref_response()):
+        app.run()
+
+    assert len(app.references) == 1
+    assert app.references[0]["type"] == "article"
+    assert app.references[0]["author"] == ["Virtanen, Matti"]
+    assert app.references[0]["title"] == (
+        "Ohjelmistokehityksen perusteet"
+    )
+    assert app.references[0]["year"] == "2024"
+    assert app.references[0]["tags"] == []
+    assert app.references[0]["key"]
+
+    saved = load_references(path)
+
+    assert len(saved) == 1
+    assert saved[0]["key"] == app.references[0]["key"]
+
+
+def test_doi_viitteen_tallennus_peruttaessa(tmp_path):
+    path = tmp_path / "references.json"
+
+    io = StubIO([
+        "doi",
+        "10.1234/test",
+        "ei",
+        "lopeta",
+    ])
+
+    app = App(io, path)
+
+    with patch("main.fetch_crossref", return_value=crossref_response()):
+        app.run()
+
+    assert app.references == []
+    assert load_references(path) == []
+
+
+def test_doi_virheellinen_tunniste(tmp_path):
+    io = StubIO([
+        "doi",
+        "virheellinen",
+        "lopeta",
+    ])
+
+    app = App(io, tmp_path / "references.json")
+
+    with patch("main.fetch_crossref") as mock_fetch:
+        app.run()
+
+    mock_fetch.assert_not_called()
+    assert app.references == []
+
+
+def test_doi_tunnistetta_ei_loydy(tmp_path):
+    io = StubIO([
+        "doi",
+        "10.1234/not-found",
+        "lopeta",
+    ])
+
+    app = App(io, tmp_path / "references.json")
+
+    with patch(
+        "main.fetch_crossref",
+        side_effect=DoiError("DOI-tunnistetta ei löytynyt"),
+    ):
+        app.run()
+
+    assert app.references == []
+
+    assert any(
+        "ei löytynyt" in str(output)
+        for output in io.outputs
+    )
+
+
+def test_doi_yhteysvirhe(tmp_path):
+    io = StubIO([
+        "doi",
+        "10.1234/test",
+        "lopeta",
+    ])
+
+    app = App(io, tmp_path / "references.json")
+
+    with patch(
+        "main.fetch_crossref",
+        side_effect=DoiError("Yhteyttä palveluun ei saatu"),
+    ):
+        app.run()
+
+    assert app.references == []
+
+    assert any(
+        "Yhteyttä" in str(output)
+        for output in io.outputs
+    )
+
+
+def test_doi_puutteelliset_tiedot(tmp_path):
+    incomplete_response = {
+        "type": "journal-article",
+        "author": [],
+        "title": ["Test title"],
+        "issued": {"date-parts": [[2024]]},
+    }
+
+    io = StubIO([
+        "doi",
+        "10.1234/test",
+        "lopeta",
+    ])
+
+    app = App(io, tmp_path / "references.json")
+
+    with patch(
+        "main.fetch_crossref",
+        return_value=incomplete_response,
+    ):
+        app.run()
+
+    assert app.references == []
+
+    assert any(
+        "puuttui" in str(output)
+        for output in io.outputs
+    )

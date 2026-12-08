@@ -111,7 +111,22 @@ class App:
             self.io.write("Viitettä ei tallennettu")
             return
 
-        self.store_reference(reference)
+        self.io.write("")
+        self.io.write("Haetut viitetiedot:")
+        self.io.write(
+            f"{format_authors(reference['author'])}. "
+            f"{reference['title']}, {reference['year']}."
+        )
+        self.io.write("")
+
+        confirmation = self.io.read(
+            "Tallennetaanko viite? (kyllä/ei): "
+        ).strip().casefold()
+
+        if confirmation == "kyllä":
+            self.store_reference(reference)
+        else:
+            self.io.write("Viitettä ei tallennettu.")
 
     def ask_field(self, prompt, validator, parser=None):
         """Kysyy kenttää, kunnes syöte läpäisee tarkistuksen."""
