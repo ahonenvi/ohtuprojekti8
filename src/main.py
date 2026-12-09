@@ -189,7 +189,6 @@ class App:
         for reference in sorted(results, key=sort_key):
             self.io.write(format_reference(reference))
 
-            
     def remove_reference(self):
         if not self.references:
             self.io.write("Ei poistettavia viitteitä.")
