@@ -369,7 +369,7 @@ def test_tagihaku_loytaa_viitteen(tmp_path):
     reference["tags"] = ["python", "ohjelmointi"]
     save_references([reference], tmp_path / "refs.json")
 
-    io = StubIO(["hae", "python", "lopeta"])
+    io = StubIO(["hae", "python", "", "", "", "lopeta"])
     app = App(io, tmp_path / "refs.json")
     app.run()
 
@@ -381,7 +381,7 @@ def test_tagihaku_ei_valita_kirjainkoosta(tmp_path):
     reference["tags"] = ["Python"]
     save_references([reference], tmp_path / "refs.json")
 
-    io = StubIO(["hae", "python", "lopeta"])
+    io = StubIO(["hae", "python", "", "", "", "lopeta"])
     app = App(io, tmp_path / "refs.json")
     app.run()
 
@@ -393,7 +393,7 @@ def test_tagihaku_ilmoittaa_ei_loytyneista_viitteista(tmp_path):
     reference["tags"] = ["python"]
     save_references([reference], tmp_path / "refs.json")
 
-    io = StubIO(["hae", "java", "lopeta"])
+    io = StubIO(["hae", "java", "", "", "", "lopeta"])
     app = App(io, tmp_path / "refs.json")
     app.run()
 

@@ -75,7 +75,7 @@ Sulkee ohjelman.
 
 ### hae
 
-Hakee tagien avulla viitteitä. Ilmoittaa, jos haetulla tagilla ei löytynyt viitteitä. 
+Hakee tagien avulla viitteitä. Ilmoittaa, jos haetulla tagilla ei löytynyt viitteitä. Jos tiettyä kriteeriä ei haluta käyttää, voi sen yli hypätä "enter"-näppäimellä. 
 
 ### Muokkaa
 
