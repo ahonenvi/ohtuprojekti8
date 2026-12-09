@@ -151,21 +151,45 @@ class App:
             self.io.write(format_reference(reference))
 
     def search_by_tag(self):
-        tag = self.io.read("Anna haettava tagi: ").strip()
+        tag = self.io.read("Tagi: ").strip().casefold()
 
-        results = [
-            reference
-            for reference in self.references
-            if tag.casefold() in [item.casefold() for item in reference.get("tags", [])]
-        ]
+        author = self.io.read("Tekijä: ").strip().casefold()
+        title = self.io.read("Otsikko: ").strip().casefold()
+        year = self.io.read("Vuosi: ").strip().casefold()
+
+        if not any([tag, author, title, year]):
+            self.io.write("Anna vähintään yksi hakuehto.")
+            return
+
+        results = []
+
+        for reference in self.references:
+            if tag and tag not in [
+                item.casefold() for item in reference.get("tags", [])
+            ]:
+                continue
+
+            if author and author not in author_text(reference).casefold():
+                continue
+
+            if title and title not in reference["title"].casefold():
+                continue
+
+            if year and year != str(reference["year"]).casefold():
+                continue
+
+            results.append(reference)
 
         if not results:
-            self.io.write(f"Tagilla '{tag}' ei löytynyt viitteitä.")
+            self.io.write("Hakuehdoilla ei löytynyt viitteitä.")
             return
+
+        self.io.write(f"Löytyi {len(results)} viitettä:")
 
         for reference in sorted(results, key=sort_key):
             self.io.write(format_reference(reference))
 
+            
     def remove_reference(self):
         if not self.references:
             self.io.write("Ei poistettavia viitteitä.")
