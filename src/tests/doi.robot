@@ -7,7 +7,7 @@ Test Teardown     Remove File    references.json
 
 *** Variables ***
 ${RUNNER}    import subprocess,sys; p=subprocess.run([sys.executable,'main.py'],input='doi\\n10.23982/vir.23571\\nkyllä\\nlopeta\\n',text=True,capture_output=True); print(p.stdout); print(p.stderr)
-${DECLINE_RUNNER}    import subprocess,sys; p=subprocess.run([sys.executable,'main.py'],input='doi\\n10.1038/nature12373\\nei\\nlopeta\\n',text=True,capture_output=True); print(p.stdout); print(p.stderr)
+${DECLINE_RUNNER}    import subprocess,sys; p=subprocess.run([sys.executable,'main.py'],input='doi\\n10.23982/vir.23571\\nei\\nlopeta\\n',text=True,capture_output=True); print(p.stdout); print(p.stderr)
 ${UNKNOWN_RUNNER}    import subprocess,sys; p=subprocess.run([sys.executable,'main.py'],input='doi\\n10.1234/nonexistent\\nlopeta\\n',text=True,capture_output=True); print(p.stdout); print(p.stderr)
 
 *** Test Cases ***
