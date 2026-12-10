@@ -97,3 +97,7 @@ aiemmin tallennetut viitteet. Tiedosto on `.gitignore`ssa, eikä se kuulu repoon
 
 Testit käyttävät väliaikaisia tiedostoja, eivätkä ne koske oikeaan `references.json`-tiedostoon.
 
+## Sprint 3 hyväksymisehdot:
+DOI-lisäys: https://github.com/ahonenvi/ohtuprojekti8/blob/main/src/tests/doi.robot
+
+Hakeminen: https://github.com/ahonenvi/ohtuprojekti8/blob/main/src/tests/search.robot
