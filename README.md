@@ -101,3 +101,9 @@ Testit käyttävät väliaikaisia tiedostoja, eivätkä ne koske oikeaan `refere
 DOI-lisäys: https://github.com/ahonenvi/ohtuprojekti8/blob/main/src/tests/doi.robot
 
 Hakeminen: https://github.com/ahonenvi/ohtuprojekti8/blob/main/src/tests/search.robot
+
+## Testikattavuus
+
+Kattavuus ja havainnot: [COVERAGE.md](COVERAGE.md). Raportin voi ajaa itse:
+
+    uv run pytest --cov --cov-report=term-missing
