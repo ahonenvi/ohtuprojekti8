@@ -4,7 +4,7 @@
 
 Testikattavuus: [![codecov](https://codecov.io/github/ahonenvi/ohtuprojekti8/graph/badge.svg?token=9OIL2WCRGM)](https://codecov.io/github/ahonenvi/ohtuprojekti8)
 Backlog:[Google Sheets](https://docs.google.com/spreadsheets/d/1WEF7D19tYA4jiRd3K7fiMO6fH5h0ZEb97zJawraTAos/edit?gid=1#gid=1)
-
+CI-palvelu :[](https://2slides.com/gallery/cb-insights-state-of-venture-q3-2026?utm_source=chatgpt.com&play=true)
 ## Definition of done
 
 1. User storyjen hyväksymiskriteerit täyttyvät
