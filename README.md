@@ -3,8 +3,11 @@
 ## Projektin dokumentit
 
 Testikattavuus: [![codecov](https://codecov.io/github/ahonenvi/ohtuprojekti8/graph/badge.svg?token=9OIL2WCRGM)](https://codecov.io/github/ahonenvi/ohtuprojekti8)
-Backlog:[Google Sheets](https://docs.google.com/spreadsheets/d/1WEF7D19tYA4jiRd3K7fiMO6fH5h0ZEb97zJawraTAos/edit?gid=1#gid=1)
+
 CI-palvelu :[Actions](https://github.com/ahonenvi/ohtuprojekti8/actions)
+
+Backlog:[Google Sheets](https://docs.google.com/spreadsheets/d/1WEF7D19tYA4jiRd3K7fiMO6fH5h0ZEb97zJawraTAos/edit?gid=1#gid=1)
+
 
 ## Definition of done
 
@@ -102,12 +105,6 @@ Testit käyttävät väliaikaisia tiedostoja, eivätkä ne koske oikeaan `refere
 DOI-lisäys: https://github.com/ahonenvi/ohtuprojekti8/blob/main/src/tests/doi.robot
 
 Hakeminen: https://github.com/ahonenvi/ohtuprojekti8/blob/main/src/tests/search.robot
-
-## Testikattavuus
-
-Kattavuus ja havainnot: [COVERAGE.md](COVERAGE.md). Raportin voi ajaa itse:
-
-    uv run pytest --cov --cov-report=term-missing
 
 ## Lisenssi
 
