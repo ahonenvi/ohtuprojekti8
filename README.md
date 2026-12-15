@@ -108,3 +108,7 @@ Hakeminen: https://github.com/ahonenvi/ohtuprojekti8/blob/main/src/tests/search.
 Kattavuus ja havainnot: [COVERAGE.md](COVERAGE.md). Raportin voi ajaa itse:
 
     uv run pytest --cov --cov-report=term-missing
+
+## Lisenssi
+
+Projekti on lisensoitu MIT-lisenssillä, katso [LICENSE](LICENSE).
