@@ -29,3 +29,10 @@ jobs:
 
       - name: Run tests with coverage
         run: uv run pytest -v --cov=src --cov-report=term-missing
+
+      - name: Coverage report
+        run: uv run coverage xml
+      - name: Coverage report to Codecov
+        uses: codecov/codecov-action@v5
+        env:
+          CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
